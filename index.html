@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="so">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f3a8a"><link rel="icon" type="image/png" href="icon-192.png">
+<title>Natiijada imtixaanka – Dugsiga Sare ee Howlwadaag</title>
+<link rel="stylesheet" href="app.css">
+<style>
+body{margin:0;background:#f3f4f8}
+.top{background:#1f3a8a;color:#fff;display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:4px solid #f5b400;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.top img{width:42px;height:42px;border-radius:50%;background:#fff}.top b{display:block;font-size:16px}.top small{opacity:.85;font-size:12.5px}
+.wrap{max-width:760px;margin:0 auto;padding:0 10px 40px}
+.pv{background:#fff4d6;border:2px dashed #e0a100;color:#7a5200;border-radius:12px;padding:10px 12px;margin:12px 0 0;font-weight:700;font-family:system-ui,sans-serif}
+.ex{display:flex;gap:6px;overflow-x:auto;margin:12px 0 0}.ex button{border:1px solid #d0d7e2;background:#fff;border-radius:20px;padding:7px 12px;font-size:14px;white-space:nowrap;cursor:pointer}.ex button.on{background:#1f3a8a;color:#fff;border-color:#1f3a8a}
+.tabs2{display:flex;gap:6px;margin-top:12px}.tabs2 button{flex:1;border:1px solid #d0d7e2;background:#fff;border-radius:10px;padding:10px;font-weight:700;cursor:pointer}.tabs2 button.on{background:#1f3a8a;color:#fff;border-color:#1f3a8a}
+.err{background:#fdecea;color:#b42318;border-radius:10px;padding:10px 12px;margin-top:10px}
+.dd button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #e3e7ee;background:#fff;padding:10px;font-size:14px;cursor:pointer}
+.hidden{display:none!important}
+@media print{.top,.pv,.ex,.tabs2,.no-print{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="top"><img src="logo.jpg" alt=""><div><b>Dugsiga Sare ee Howlwadaag</b><small>Natiijada imtixaanka</small></div></div>
+<div class="wrap">
+  <div id="box" class="card" style="margin-top:14px">
+    <div style="text-align:center"><img src="logo.jpg" alt="" style="width:90px;height:90px;border-radius:50%"></div>
+    <h2 style="text-align:center;margin:8px 0" id="ttl">Natiijada imtixaanka</h2>
+    <p class="muted" style="text-align:center">Geli ID-gaaga dugsiga si aad u aragto natiijadaada.</p>
+    <form id="f"><label class="f"><span>ID-ga dugsiga (HWS)</span><input id="adm" autocomplete="off" autocapitalize="characters" placeholder="HWS1001" required></label>
+    <button class="btn primary block" id="go" type="submit">Eeg Natiijada</button></form><div id="msg"></div>
+  </div>
+  <div id="out"></div>
+  <p class="muted no-print" style="text-align:center;font-size:12px;margin-top:18px" id="upd"></p>
+</div>
+<script src="result-view.js"></script>
+<script src="hw-card.js"></script>
+<script>
+/* Bogga natiijada (static) – xogta waxaa si toos ah u soo diya app-ka Howlwadaag marka natiijo la fasaxo ama la saxo.
+   Arday kasta natiijadiisu waxay ku jirtaa d/<xx>.json, furaha = sha256(salt + ID) – liiska ardayda lama arki karo. */
+const $=(id)=>document.getElementById(id);
+const esc=(s)=>String(s??'').replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let M=null,R=null,IX=0;
+const BASE=window.NP_BASE||''; // xogta (GitHub Pages) – bogga waxaa bixiya howlwadaagsare.com/natiijo
+// 📱 Xaddidaad: hal telefoon → 2 ID oo kala duwan (imtixaan kasta oo la shaaciyo tirinta way dib u bilaabataa)
+const LIM=2,LK='hw_nat_seen';
+const seen=()=>{const v=(M&&M.exams||[]).join('|');try{const o=JSON.parse(localStorage.getItem(LK)||'{}');if(o.v===v&&Array.isArray(o.ids))return o}catch(e){}return{v,ids:[]}};
+const remember=(adm)=>{const o=seen();if(!o.ids.includes(adm))o.ids.push(adm);try{localStorage.setItem(LK,JSON.stringify(o))}catch(e){}};
+const get=window.NP_GET||async function(p){const r=await fetch(BASE+p+'?t='+Math.floor(Date.now()/60000),{cache:'no-store'});if(!r.ok)throw new Error(r.status===404?'404':'Cillad – mar kale isku day.');return r.json()};
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map((x)=>x.toString(16).padStart(2,'0')).join('')}
+function draw(){
+  if(!R){$('out').innerHTML='';return}
+  IX=Math.min(IX,R.exams.length-1);const e=R.exams[IX];
+  $('out').innerHTML=`${R.exams.length>1?`<div class="ex">${R.exams.map((x,i)=>`<button data-i="${i}" class="${i===IX?'on':''}">${esc(x.name)}</button>`).join('')}</div>`:''}
+    <div style="margin-top:12px">${HWCard.html(e.card)}</div>
+    <div class="row no-print" style="margin-top:14px;justify-content:center;gap:8px"><button class="btn primary" onclick="window.print()">Daabac / PDF</button><button class="btn" id="again">Arday kale</button></div>`;
+  document.querySelectorAll('.ex [data-i]').forEach((b)=>b.onclick=()=>{IX=Number(b.dataset.i);draw()});
+  $('again').onclick=()=>{R=null;draw();$('box').classList.remove('hidden');$('adm').value='';$('adm').focus();window.scrollTo(0,0)};
+}
+$('f').onsubmit=async(ev)=>{ev.preventDefault();$('go').disabled=true;$('msg').innerHTML='';
+  try{
+    if(!M)M=await get('meta.json');
+    if(!M.exams||!M.exams.length)throw new Error('Natiijo weli lama shaacin. Fadlan mar kale soo eeg marka dugsigu ku dhawaaqo.');
+    let adm=$('adm').value.trim().toUpperCase().replace(/\s+/g,'');if(/^\d+$/.test(adm))adm='HWS'+adm;
+    if(!adm)throw new Error('Geli ID-gaaga dugsiga (tusaale HWS1001).');
+    const sn=seen();if(!sn.ids.includes(adm)&&sn.ids.length>=LIM)throw new Error(`Telefoonkan wuxuu horay u eegay ${LIM} arday: ${sn.ids.join(' · ')}. Arday kale lagama eegi karo telefoonkan.`);
+    const k=(await sha(M.salt+'|'+adm)).slice(0,24);let S={};
+    try{S=await get('d/'+k.slice(0,2)+'.json')}catch(e){if(e.message!=='404')throw e}
+    const x=S[k];if(!x)throw new Error('ID-gan natiijo looma hayo. Hubi ID-ga oo mar kale isku day.');
+    remember(adm);R=x;IX=0;$('box').classList.add('hidden');draw();window.scrollTo(0,0)
+  }catch(e){$('msg').innerHTML=`<div class="err">${esc(e.message)}</div>`}finally{$('go').disabled=false}};
+get('meta.json').then((m)=>{M=m;if(m.exams&&m.exams.length===1)$('ttl').textContent='Natiijada '+m.exams[0];
+  if(m.updated)$('upd').textContent='La cusboonaysiiyay: '+new Date(m.updated).toLocaleString('en-GB',{timeZone:'Africa/Mogadishu',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}).catch(()=>{});
+</script>
+</body>
+</html>
