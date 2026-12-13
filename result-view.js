@@ -7,6 +7,7 @@
   function scoreCell(s) {
     if (s.code === 'ABS') return '<span class="chip warn">Maqan</span>';
     if (s.code === 'X') return '<span class="chip bad" title="Qish – waxaa loo xisaabiyay 0">🚫 Qish (0)</span>';
+    if (s.code === 'HELD') return '<span class="chip" style="background:#eef2f7;color:#475467" title="Maaddadan natiijadeeda waa la hakiyay – wadarta iyo celceliska kuma jirto">⏸ La hakiyay</span>';
     return s.score == null ? '–' : esc(s.score);
   }
 
