@@ -62,7 +62,7 @@
     <div class="tbl-wrap"><table class="tbl subj-tbl">
       <thead><tr><th class="n">#</th><th>Maaddada</th><th style="text-align:center">Dhibcaha</th><th style="text-align:center">Grade</th><th>Xaaladda</th></tr></thead>
       <tbody>${rows}</tbody>
-      ${sat ? `<tfoot><tr><td></td><td><b>Wadarta</b></td><td class="sc">${esc(r.total)} / ${esc(r.max)}${r.att && Math.abs(Number(r.att.ded) || 0) > 0 ? `<div style="font-weight:400;font-size:11px;color:#b42318;white-space:nowrap">${esc(Math.round((Number(r.total) + Math.abs(Number(r.att.ded))) * 100) / 100)} − ${esc(Math.abs(Number(r.att.ded)).toFixed(2))} = ${esc(r.total)}</div>` : ''}</td><td class="gr"><b>${esc(r.grade || '')}</b></td><td><b>${esc(r.avg)}%</b></td></tr></tfoot>` : ''}
+      ${sat ? `<tfoot><tr><td></td><td><b>Wadarta</b></td><td class="sc">${esc(r.total)} / ${esc(r.max)}${r.att && Math.abs(Number(r.att.ded) || 0) > 0 ? `<div style="font-weight:400;font-size:11px;color:#b42318;white-space:nowrap">${esc(r.att.raw != null ? r.att.raw : Math.round((Number(r.total) + Math.abs(Number(r.att.ded))) * 100) / 100)} − ${esc(Math.abs(Number(r.att.ded)).toFixed(2))} = ${esc(r.total)}${r.att.raw != null && r.att.raw - Math.abs(Number(r.att.ded)) < 0 ? ' (ugu yaraan 0)' : ''}</div>` : ''}</td><td class="gr"><b>${esc(r.grade || '')}</b></td><td><b>${esc(r.avg)}%</b></td></tr></tfoot>` : ''}
     </table></div>
     ${r.bestN ? `<div class="small" style="margin:6px 2px 0;color:#5b6676">★ Wadarta iyo celceliska waxaa lagu xisaabiyay <b>${esc(r.bestN)}-da maaddo ee ugu dhibcaha badan</b> (sida imtixaanka qaranka). Maaddooyinka kale (midab khafiif ah) lama xisaabin.</div>` : ''}
     ${sat ? `<div class="advice">
