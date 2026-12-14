@@ -39,6 +39,10 @@
       <div class="wide"><small>Magaca hooyada</small><b>${esc(st.mother)}</b></div>
       <div class="wide"><small>Dugsiga</small><b>${esc(st.school)}</b></div>
     </div>
+    ${r.att ? (() => { const a = r.att, d = Number(a.days) || 0, L = Number(a.limit) || 4, per = Number(a.per) || 0, ded = Math.abs(Number(a.ded) || 0);
+      // 📅 Maqnaanshaha fasalka: tirada maalmaha (xadka) – digniin ka hor inta aan dhibco laga jarin
+      const st2 = ded > 0 ? ['#fdecea', '#b42318', `✗ Jarid: −${ded.toFixed(2)} dhibcood (${d} × ${per})`] : d > 0 ? ['#fff4d6', '#9a5b00', `✓ Weli dhibco lagaama jarin.<br>⚠ ${L - d} maalmood oo kale haddii aad maqnaato, ${per} dhibcood ayaa maalintii lagaa jarayaa.`] : ['#e7f6ec', '#067647', '✓ Mahadsanid!'];
+      return `<div style="background:${st2[0]};color:${st2[1]};border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px"><b>📅 Maqnaanshaha fasalka: ${d} maalmood maqan · xadka ${L}</b><div style="margin-top:3px">${st2[2]}</div></div>`; })() : ''}
     <div class="verdict ${tone}">
       <div>
         <div class="small muted">Go'aanka natiijada</div>
