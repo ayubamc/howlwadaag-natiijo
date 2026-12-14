@@ -20,7 +20,10 @@
     const rows = r.scores.map((s, i) => {
       const low = s.code === 'ABS' || s.code === 'X' || (s.score != null && s.pass === false);
       return `<tr class="${low ? 'low' : ''}${r.bestN && !s.counted ? ' nc' : ''}"><td class="n muted">${i + 1}</td><td>${esc(s.name)}${r.bestN && s.counted ? ' <b title="Waa lagu xisaabiyay" style="color:#d99a1e">★</b>' : ''}</td><td class="sc">${scoreCell(s)}</td><td class="gr">${s.grade ? `<b>${esc(s.grade)}</b>` : '–'}</td><td>${s.pass === true ? '<span class="chip good">Gudbay</span>' : s.pass === false ? '<span class="chip bad">Haray</span>' : ''}</td></tr>`;
-    }).join('');
+    }).join('') + (r.att ? (() => { const a = r.att, d = Number(a.days) || 0, L = Number(a.limit) || 4, ded = Math.abs(Number(a.ded) || 0);
+      // 13aad: Attendance – jaridda maqnaanshaha (si ardaygu u fahmo sida wadarta ku timid)
+      const c = ded > 0 ? ['#b42318', '<span class="chip bad">✗ Jarid</span>'] : d > 0 ? ['#9a5b00', `<span class="chip warn">⚠ Xadka: ${L}</span>`] : ['#067647', '<span class="chip good">✓</span>'];
+      return `<tr class="${ded > 0 ? 'low' : ''}"><td class="n muted">${r.scores.length + 1}</td><td>Attendance <span class="muted">(${d} maalmood maqan)</span></td><td class="sc" style="color:${c[0]};font-weight:700">${ded > 0 ? '−' + ded.toFixed(2) : '0.00'}</td><td class="gr"></td><td>${c[1]}</td></tr>`; })() : '');
     const gradeKey = (ex.grades || []).map((g, i, arr) => `<b>${esc(g.g)}</b> ${g.min}–${i === 0 ? 100 : arr[i - 1].min - 1}`).join(' · ');
     const sat = r.status === 'PASS' || r.status === 'FAIL';
     return `
@@ -59,7 +62,7 @@
     <div class="tbl-wrap"><table class="tbl subj-tbl">
       <thead><tr><th class="n">#</th><th>Maaddada</th><th style="text-align:center">Dhibcaha</th><th style="text-align:center">Grade</th><th>Xaaladda</th></tr></thead>
       <tbody>${rows}</tbody>
-      ${sat ? `<tfoot><tr><td></td><td><b>Wadarta</b></td><td class="sc">${esc(r.total)} / ${esc(r.max)}</td><td class="gr"><b>${esc(r.grade || '')}</b></td><td><b>${esc(r.avg)}%</b></td></tr></tfoot>` : ''}
+      ${sat ? `<tfoot><tr><td></td><td><b>Wadarta</b></td><td class="sc">${esc(r.total)} / ${esc(r.max)}${r.att && Math.abs(Number(r.att.ded) || 0) > 0 ? `<div style="font-weight:400;font-size:11px;color:#b42318;white-space:nowrap">${esc(Math.round((Number(r.total) + Math.abs(Number(r.att.ded))) * 100) / 100)} − ${esc(Math.abs(Number(r.att.ded)).toFixed(2))} = ${esc(r.total)}</div>` : ''}</td><td class="gr"><b>${esc(r.grade || '')}</b></td><td><b>${esc(r.avg)}%</b></td></tr></tfoot>` : ''}
     </table></div>
     ${r.bestN ? `<div class="small" style="margin:6px 2px 0;color:#5b6676">★ Wadarta iyo celceliska waxaa lagu xisaabiyay <b>${esc(r.bestN)}-da maaddo ee ugu dhibcaha badan</b> (sida imtixaanka qaranka). Maaddooyinka kale (midab khafiif ah) lama xisaabin.</div>` : ''}
     ${sat ? `<div class="advice">
